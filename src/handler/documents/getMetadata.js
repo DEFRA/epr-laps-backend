@@ -42,7 +42,10 @@ const getDocumentMetadata = async (request, h) => {
     }
 
     const data = await response.json()
-    const processedDetails = processDocumentsByFinancialYear(data.result)
+
+    const approvedData = data.result.filter((doc) => doc.approved)
+
+    const processedDetails = processDocumentsByFinancialYear(approvedData)
 
     request.logger.info(
       `Processed document details response:': ${JSON.stringify(processedDetails)}`
