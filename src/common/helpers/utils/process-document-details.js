@@ -103,7 +103,7 @@ export function processDocumentsByFinancialYear(documentDetails = []) {
     return acc
   }, {})
   return {
-    currentFiscalYear,
-    groupedDocuments
+    ...groupedDocuments,
+    currentFiscalYear
   }
 }

@@ -30,6 +30,7 @@ export function decryptAndParseResponse(responseData, request) {
 }
 
 const getBankDetails = async (request, h) => {
+  const { localAuthority } = request.params
   try {
     const BASE_URL = config.get('fssApiUrl')
     const url = `${BASE_URL}/sn_gsm/bank_details/afb10aff-123b-4d02-96e8-7f2c0deb5194`
