@@ -33,7 +33,7 @@ const getBankDetails = async (request, h) => {
   const { localAuthority } = request.params
   try {
     const BASE_URL = config.get('fssApiUrl')
-    const url = `${BASE_URL}/sn_gsm/bank_details/afb10aff-123b-4d02-96e8-7f2c0deb5194`
+    const url = `${BASE_URL}/sn_gsm/bank_details/${encodeURIComponent(localAuthority)}`
     request.logger.info(`Fetching bank details from URL: ${url}`)
     const response = await fetch(url, {
       method: 'get',
@@ -65,15 +65,14 @@ const getBankDetails = async (request, h) => {
     )
 
     // Decrypt and process the response data
-    // const decryptedData = decryptAndParseResponse(
-    //   bankDetails.result.response_data,
-    //   request
-    // )
+    const decryptedData = decryptAndParseResponse(
+      bankDetails.result.response_data,
+      request
+    )
 
     // Use utility function with decrypted data
     const processedDetails = processBankDetails(
-      //  decryptedData,
-      bankDetails.result,
+      decryptedData,
       request.auth.isAuthorized
     )
     request.logger.info(
