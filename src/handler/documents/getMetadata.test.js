@@ -58,37 +58,38 @@ describe('getDocumentMetadata', () => {
   })
 
   it('should return metadata successfully', async () => {
-    const approvedDocument = {
-      sysId: 2,
-      fileName: 'file1.pdf',
-      approved: true
-    }
-    const unapprovedDocument = {
-      sysId: 1,
-      fileName: 'draft.pdf',
-      approved: false
-    }
-    const processedData = {
-      '2025 to 2026': {
-        EN: [{ id: 2, fileName: 'file1.pdf' }]
-      }
-    }
+    const mockData = [{ year: '2024', documents: [] }]
+    const processedData = [{ year: '2024', files: [] }]
 
     fetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: vi.fn().mockResolvedValue({
-        result: [unapprovedDocument, approvedDocument]
-      })
+      json: vi.fn().mockResolvedValue({ result: mockData })
     })
 
     processDocumentsByFinancialYear.mockReturnValue(processedData)
 
     await getDocumentMetadata(mockRequest, mockH)
 
-    expect(processDocumentsByFinancialYear).toHaveBeenCalledWith([
-      approvedDocument
-    ])
+    expect(fetch).toHaveBeenCalledWith(
+      'https://mock-fss-api/sn_gsm/laps_documents/LA123',
+      expect.objectContaining({
+        method: 'GET',
+        headers: expect.objectContaining({
+          'x-sn-apikey': 'mock-api-key'
+        })
+      })
+    )
+
+    expect(processDocumentsByFinancialYear).toHaveBeenCalledWith(mockData)
+
+    expect(writeAuditLog).toHaveBeenCalledWith(
+      mockRequest,
+      'DocumentsListed',
+      Outcome.Success,
+      200
+    )
+
     expect(mockH.response).toHaveBeenCalledWith(processedData)
   })
 
